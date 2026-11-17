@@ -24,15 +24,14 @@ defmodule Bcrypt do
   be configured to remain slow and resistant to brute-force attacks even as
   computational power increases.
 
-  ### Warning {: .warning}
-
-  Note that bcrypt only hashes the first 72 bytes of the input string.
-  If you are using bcrypt to hash data that is secret, such as passwords,
-  this will not cause any issues. However, if the string you are hashing
-  contains data that is not secret, then the fact that only the first 72 bytes
-  are hashed might lead to security issues.
-
-  See https://github.com/riverrun/bcrypt_elixir/issues/51 for more information.
+  > ### Warning {: .warning}
+  > Note that bcrypt only hashes the first 72 bytes of the input string.
+  > If you are using bcrypt to hash data that is secret, such as passwords,
+  > this will not cause any issues. However, if the string you are hashing
+  > contains data that is not secret, then the fact that only the first 72 bytes
+  > are hashed might lead to security issues.
+  > 
+  > See https://github.com/riverrun/bcrypt_elixir/issues/51 for more information.
 
   ## Bcrypt versions
 
@@ -59,8 +58,6 @@ defmodule Bcrypt do
   the `$2y$` prefix of the hashes with `$2b$`.
   """
 
-  use Comeonin
-
   alias Bcrypt.Base
 
   @doc """
@@ -86,7 +83,6 @@ defmodule Bcrypt do
       false
 
   """
-  @impl true
   def hash_pwd_salt(password, opts \\ []) do
     Base.hash_password(
       password,
@@ -103,10 +99,30 @@ defmodule Bcrypt do
 
   See the documentation for `hash_pwd_salt/2` for examples of using this function.
   """
-  @impl true
   def verify_pass(password, stored_hash) do
     Base.checkpass_nif(:binary.bin_to_list(password), :binary.bin_to_list(stored_hash))
     |> handle_verify
+  end
+
+  @doc """
+  Runs the password hash function, but always returns false.
+
+  This function is intended to make it more difficult for any potential
+  attacker to find valid usernames by using timing attacks. This function
+  is only useful if it is used as part of a policy of hiding usernames.
+
+  > #### Note {: .note}
+  > This function is resource-intensive. For a lighter alternative, consider 
+  > adding a sleep delay to mimic the execution time of the hash function.
+
+  ## Options
+
+  This function should be called with the same options as those used by
+  `hash_pwd_salt/2`.
+  """
+  def no_user_verify(opts \\ []) do
+    hash_pwd_salt("", opts)
+    false
   end
 
   defp handle_verify(0), do: true

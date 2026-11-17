@@ -1,5 +1,10 @@
 # Changelog
 
+## v4.0.0 (2026-11-19)
+
+* Changes
+  * Remove comeonin dependency and updated other dependencies
+
 ## v3.3.0 (2025-04-27)
 
 * Changes
